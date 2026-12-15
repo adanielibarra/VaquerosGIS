@@ -2,23 +2,32 @@
 name=VaquerosGIS
 qgisMinimumVersion=3.16
 description=Base cartográfica de Tamaulipas (México) lista para trabajar: imagen de satélite, relieve, estado, municipios con su nombre, distritos de riego, localidades, colonias y campus, recortados con el límite estatal y con estilo. / Ready-to-use base map of Tamaulipas (Mexico), clipped to the state and styled.
-version=0.1.3
-author=Daniel Ibarra Marinas, Ana Mónica de Jhesú García (Vienna)
+version=0.3.0
+author=Daniel Ibarra Marinas, Ana Mónica de Jhesú García
 email=daniel.ibarra@uat.edu.mx
-about=Base cartográfica de Tamaulipas para QGIS, desarrollada en la Facultad de Ingeniería y Ciencias (FIC) de la Universidad Autónoma de Tamaulipas (UAT) por Daniel Ibarra Marinas y Ana Mónica de Jhesú García (Vienna).
+about=Base cartográfica de Tamaulipas para QGIS, desarrollada en la Facultad de Ingeniería y Ciencias (FIC) de la Universidad Autónoma de Tamaulipas (UAT) por Daniel Ibarra Marinas y Ana Mónica de Jhesú García.
     Sirve para empezar un proyecto en Tamaulipas sin perder tiempo buscando, recortando y dando estilo a las capas de referencia. Se eligen con casillas qué partes cargar, y el plugin añade al proyecto un grupo "Tamaulipas" con lo marcado:
-    - Puntos (arriba): localidades (8.004), colonias (87) y campus (1), de 0,5 mm.
+    - Puntos (arriba): localidades (8.004), colonias (87) y campus (1).
     - Polígonos (en medio, solo contorno): el límite del estado, los 43 municipios con su nombre en cursiva y del mismo color que su borde, y las áreas de 63 localidades.
     - Los 7 distritos de riego de Tamaulipas (002 Mante, 025 Bajo Río Bravo, 026 Bajo Río San Juan, 029 Xicoténcatl, 050 Acuña Falcón, 086 Soto la Marina y 092A Río Pánuco, Unidad Ánimas), en azul celeste con trama rayada y con sus datos de usuarios, superficies y volúmenes de agua del año agrícola 2016-2017. Se cargan con su geometría oficial, sin recortar (del 050 solo el 65 por ciento cae dentro del estado). El área del polígono no coincide con la superficie oficial del distrito (campo sup_tot): para superficies, usar los atributos.
     - Relieve (casilla desmarcada por defecto): modelo digital de elevaciones de unos 90 m, con tintas hipsométricas suaves y sombreado multidireccional. Dentro del estado tapa la imagen de satélite.
-    - Imagen de satélite de Google (al fondo).
+    - Imagen de satélite Sentinel-2 cloudless 2018 de EOX, de 10 m (al fondo).
+    Estilos: se elige entre seis temas para las capas vectoriales (Institucional FIC-UAT, Satélite nítido, Atlas clásico, Nocturno neón, Minimal pastel y el Original de la versión 0.2.3).
     Todas las capas están recortadas con el límite estatal y se cargan en solo lectura, para no modificar por error los datos del plugin. Si el proyecto está vacío, el SRC pasa a WGS 84 / UTM zona 14N (EPSG:32614), que cubre todo el estado, y el mapa se encuadra en Tamaulipas.
+    Al activar el plugin, el proyecto pasa a EPSG:32614 si no tiene capas.
+    Módulos: descarga de imágenes Sentinel-2 y Landsat (Microsoft Planetary Computer, gratis y sin cuenta) del estado o de un municipio, eligiendo fechas, nubes máximas, bandas y resolución; y un atajo al perfil topográfico de QGIS (3.26 o posterior) con el relieve de Tamaulipas.
+    Herramientas: pendientes (en %) y orientaciones del estado o de un municipio; copiar capas a un GeoPackage propio para editarlas; comparar dos años de Sentinel-2 cloudless (2018 a 2024) con una cortina; y ficha del punto (clic en el mapa: municipio, localidad, altitud y distrito de riego).
+    Imágenes: Copernicus Sentinel-2 (ESA) y Landsat (USGS), a través de Microsoft Planetary Computer.
     Se lanza desde la Caja de herramientas de Processing (VaquerosGIS > Cartografía base > VaquerosGIS), desde el botón de la barra de herramientas o desde el menú Complementos.
     Datos: Who's On First (https://whosonfirst.org/docs/licenses/). Algunas de sus fuentes exigen atribución (por ejemplo, GeoNames y Quattroshapes, CC-BY). Tras el recorte se eliminaron los fragmentos de municipios o localidades vecinas con menos del 1 por ciento de su superficie dentro del estado.
     Distritos de riego: CONAGUA, a través del servicio INFOTECA de SEMARNAT (año agrícola 2016-2017).
-    Imagen de fondo: Google. Su uso está sujeto a las condiciones de servicio de Google.
-tags=relieve, MDE, DEM, hillshade, Tamaulipas, México, Mexico, cartografía base, base map, municipios, distritos de riego, irrigation districts, CONAGUA, localidades, colonias, Who's On First
-changelog=0.1.3: sin cambios en el funcionamiento; se revisan los textos de los metadatos y de la documentación.
+    Imagen de fondo: Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2017 & 2018). Licencia CC BY-NC-SA 4.0: solo uso no comercial.
+tags=Sentinel-2, Landsat, descarga de imágenes, perfil topográfico, relieve, MDE, DEM, hillshade, Tamaulipas, México, Mexico, cartografía base, base map, municipios, distritos de riego, irrigation districts, CONAGUA, localidades, colonias, Who's On First
+changelog=0.3.0: seis estilos a elegir para las capas vectoriales; la imagen de fondo pasa de Google (sus condiciones no permiten este uso) a Sentinel-2 cloudless 2018 de EOX; herramientas nuevas: pendientes y orientaciones, copiar capas para editar, comparar dos años de Sentinel-2 cloudless con cortina y ficha del punto.
+    0.2.3: own VaquerosGIS menu in the QGIS menu bar and own toolbar (base map and topographic profile always visible); QGIS no longer asks to save the empty project at startup. 0.2.2: credits styled as film credits (last tab, or Credits in the menu); UAT and FIC logos without background. 0.2.1: corrige un falso positivo del escáner de seguridad de plugins.qgis.org (nombre de una constante); sin cambios en el funcionamiento.
+    0.2.0: deja de ser experimental. Módulos nuevos: descarga de Sentinel-2 y Landsat desde Microsoft Planetary Computer (estado o municipio, fechas, nubes, bandas y resolución a elegir) y atajo al perfil topográfico de QGIS (3.26 o posterior) con el relieve de Tamaulipas.
+    0.1.4: al activar el plugin, el proyecto pasa a WGS 84 / UTM zona 14N (EPSG:32614) si no tiene capas; si ya tiene, se deja su SRC y sale un aviso.
+    0.1.3: sin cambios en el funcionamiento; se revisan los textos de los metadatos y de la documentación.
     0.1.1: relieve (modelo digital de elevaciones con sombreado); los 7 distritos de riego de Tamaulipas (CONAGUA), en azul celeste con trama rayada y con su propia casilla; nombres de los municipios a 8 pt.
     0.1.0: primera versión.
 tracker=https://github.com/adanielibarra/VaquerosGIS/issues
@@ -26,5 +35,5 @@ repository=https://github.com/adanielibarra/VaquerosGIS
 homepage=https://github.com/adanielibarra/VaquerosGIS
 category=Plugins
 hasProcessingProvider=yes
-experimental=True
+experimental=False
 icon=icon.png

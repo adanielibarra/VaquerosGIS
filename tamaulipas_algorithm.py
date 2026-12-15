@@ -6,9 +6,11 @@ from qgis.core import (
     QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingParameterBoolean,
+    QgsProcessingParameterEnum,
 )
 
 from .loader import load_tamaulipas_base
+from .styles import THEME_KEYS, THEMES
 
 # Sin hilos: el algoritmo añade capas al proyecto y mueve el mapa, y eso
 # solo se puede hacer desde el hilo principal de QGIS.
@@ -26,6 +28,7 @@ class LoadTamaulipasBaseAlgorithm(QgsProcessingAlgorithm):
     POINTS = 'POINTS'
     IRRIGATION = 'IRRIGATION'
     RELIEF = 'RELIEF'
+    STYLE = 'STYLE'
 
     def createInstance(self):
         return LoadTamaulipasBaseAlgorithm()
@@ -60,7 +63,7 @@ class LoadTamaulipasBaseAlgorithm(QgsProcessingAlgorithm):
             '<table><tr>'
             f'<td valign="middle"><img src="{logo}" width="64" height="64"></td>'
             '<td valign="middle" style="padding-left:10px">'
-            'Creado por Daniel Ibarra Marinas y Ana Mónica de Jhesú García (Vienna)<br>'
+            'Creado por Daniel Ibarra Marinas y Ana Mónica de Jhesú García<br>'
             '<span style="color:#2e8a3d"><b>Facultad de Ingeniería '
             'y Ciencias</b></span><br>'
             '<span style="color:#d97706"><b>Universidad Autónoma de '
@@ -92,7 +95,8 @@ class LoadTamaulipasBaseAlgorithm(QgsProcessingAlgorithm):
             'suaves y un sombreado multidireccional encima. Va sobre la '
             'imagen de satélite y la tapa dentro del estado: apaga una de '
             'las dos según lo que necesites.</p>'
-            '<p><b>Imagen de satélite</b> de Google, al fondo.</p>'
+            '<p><b>Imagen de satélite</b> Sentinel-2 cloudless 2018 de EOX '
+            '(10 m), al fondo. Gratis solo para uso no comercial.</p>'
 
             '<p>Las capas se cargan en <b>solo lectura</b>, para no '
             'modificar por error los datos del plugin. Si el proyecto está '
@@ -104,13 +108,13 @@ class LoadTamaulipasBaseAlgorithm(QgsProcessingAlgorithm):
             'de riego, CONAGUA a través del servicio INFOTECA de SEMARNAT; '
             'algunas fuentes de Who\'s On First '
             'exigen atribución (por ejemplo, GeoNames y '
-            'Quattroshapes, CC-BY). Imagen de fondo: Google, sujeta a sus '
-            'condiciones de servicio.</p>'
+            'Quattroshapes, CC-BY). Imagen de fondo: Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2017 & 2018), '
+            'licencia CC BY-NC-SA 4.0 (solo uso no comercial).</p>'
         )
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterBoolean(
-            self.BASEMAP, 'Imagen de satélite (Google)', defaultValue=True))
+            self.BASEMAP, 'Imagen de satélite (Sentinel-2 cloudless 2018, EOX)', defaultValue=True))
         self.addParameter(QgsProcessingParameterBoolean(
             self.RELIEF, 'Relieve: modelo digital de elevaciones (tapa la '
             'imagen de satélite)', defaultValue=False))
@@ -123,6 +127,10 @@ class LoadTamaulipasBaseAlgorithm(QgsProcessingAlgorithm):
         self.addParameter(QgsProcessingParameterBoolean(
             self.POINTS, 'Puntos: localidades, colonias y campus',
             defaultValue=True))
+        self.addParameter(QgsProcessingParameterEnum(
+            self.STYLE, 'Estilo de las capas vectoriales',
+            options=[THEMES[k]['name'] for k in THEME_KEYS],
+            defaultValue=0))
 
     def processAlgorithm(self, parameters, context, feedback):
         from qgis.utils import iface
@@ -131,13 +139,14 @@ class LoadTamaulipasBaseAlgorithm(QgsProcessingAlgorithm):
         points = self.parameterAsBoolean(parameters, self.POINTS, context)
         irrigation = self.parameterAsBoolean(parameters, self.IRRIGATION, context)
         relief = self.parameterAsBoolean(parameters, self.RELIEF, context)
+        style = THEME_KEYS[self.parameterAsEnum(parameters, self.STYLE, context)]
         if not (basemap or polygons or points or irrigation or relief):
             raise QgsProcessingException(
                 'No has marcado nada: elige al menos una de las opciones.')
         plugin_dir = os.path.dirname(__file__)
         loaded, failed = load_tamaulipas_base(
             iface, plugin_dir, basemap=basemap, polygons=polygons, points=points,
-            irrigation=irrigation, relief=relief)
+            irrigation=irrigation, relief=relief, style=style)
         if loaded == 0:
             raise QgsProcessingException(
                 'No se pudieron cargar las capas de Tamaulipas.')

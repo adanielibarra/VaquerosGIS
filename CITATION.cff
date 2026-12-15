@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "VaquerosGIS: a QGIS plugin with a ready-to-use base map of Tamaulipas (Mexico)"
+type: software
+version: 0.3.0
+license: GPL-3.0-only
+date-released: 2026-12-15
+repository-code: "https://github.com/adanielibarra/VaquerosGIS"
+abstract: "VaquerosGIS is a QGIS plugin with a ready-to-use base map of Tamaulipas (Mexico): state boundary, 43 municipalities with their names, localities, neighbourhoods, campus, the 7 irrigation districts (CONAGUA, agricultural year 2016-2017), a digital elevation model of about 90 m with hillshade, and a Sentinel-2 cloudless background image (EOX). Six styles to choose from. It also downloads Sentinel-2 and Landsat images from Microsoft Planetary Computer (no account needed) for the state or a municipality, computes slope and aspect, copies layers to a GeoPackage for editing, compares two years of Sentinel-2 cloudless with a swipe tool, and shows the municipality, locality, elevation and irrigation district of any point. Interface in Spanish. Code: GPL v3. Data: Who's On First (https://whosonfirst.org/docs/licenses/) and CONAGUA through SEMARNAT; the source of the elevation model is undetermined. The background image is not included in the files: it is loaded online from EOX, under CC BY-NC-SA 4.0 (non-commercial use only)."
+keywords:
+  - QGIS
+  - QGIS plugin
+  - Tamaulipas
+  - Mexico
+  - base map
+  - Sentinel-2
+  - Landsat
+  - irrigation districts
+  - digital elevation model
+authors:
+  - family-names: Ibarra-Marinas
+    given-names: Daniel
+    orcid: "https://orcid.org/0000-0003-3683-4456"
+  - family-names: García
+    given-names: Ana Mónica de Jhesú

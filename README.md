@@ -7,7 +7,7 @@ trabajar.
 
 Desarrollado en la **Facultad de Ingeniería y Ciencias (FIC)** de la
 **Universidad Autónoma de Tamaulipas (UAT)** por **Daniel Ibarra Marinas**
-y **Ana Mónica de Jhesú García (Vienna)**.
+y **Ana Mónica de Jhesú García**.
 
 ## Para qué sirve
 
@@ -15,19 +15,28 @@ Para empezar un proyecto en Tamaulipas sin perder tiempo buscando,
 recortando y dando estilo a las capas de referencia. Añade al proyecto
 actual un grupo "Tamaulipas" con todo preparado.
 
+## Al activar el plugin
+
+Nada más activarlo (o al arrancar QGIS con el plugin activo), el proyecto
+pasa al SRC de Tamaulipas: **WGS 84 / UTM zona 14N (EPSG:32614)**, el mismo
+de los datos del plugin. Solo se hace si el proyecto no tiene capas; si ya
+tiene, se deja su SRC y sale un aviso.
+
 ## Cómo se usa
 
 Se abre desde tres sitios, y los tres llevan a la misma ventana:
 
 - **Caja de herramientas de Processing:** VaquerosGIS →
   Cartografía base → VaquerosGIS.
-- **Botón** con el logo de la FIC en la barra de herramientas de
-  complementos.
-- **Menú Complementos** → VaquerosGIS → VaquerosGIS.
+- **Barra de herramientas VaquerosGIS** (propia): botón con el logo de la
+  FIC. Al lado, el botón del perfil topográfico.
+- **Menú VaquerosGIS**, en la barra de menús de QGIS (antes de Ayuda) →
+  Cargar la base de Tamaulipas.
 
 En la ventana hay cinco casillas. Todas vienen marcadas salvo la de relieve:
 
-- **Imagen de satélite (Google).**
+- **Imagen de satélite (Sentinel-2 cloudless 2018, EOX).** 10 m de píxel;
+  gratis solo para uso no comercial.
 - **Relieve:** modelo digital de elevaciones con sombreado. Viene
   desmarcada porque, dentro del estado, tapa la imagen de satélite.
 - **Polígonos:** estado, municipios (con su nombre) y localidades (áreas).
@@ -37,6 +46,83 @@ En la ventana hay cinco casillas. Todas vienen marcadas salvo la de relieve:
 Marca lo que quieras y pulsa Ejecutar. Solo se añade lo marcado, siempre
 en el mismo orden: puntos arriba, polígonos en medio, relieve debajo e
 imagen al fondo.
+
+## Módulos
+
+### Descargar Sentinel-2 y Descargar Landsat
+
+Menú VaquerosGIS, o Caja de herramientas → VaquerosGIS →
+Imágenes de satélite. Busca imágenes en el catálogo STAC de **Microsoft
+Planetary Computer** (gratis y sin cuenta) y descarga solo lo que pides:
+
+- **Área:** desplegable con el estado completo o cualquiera de los 43
+  municipios. La imagen sale recortada con ese límite.
+- **Fechas** (desde, hasta) y **nubes máximas por escena** (%).
+- **Cobertura mínima del área** (%): se descartan los días cuyas escenas no
+  cubren esa parte del área.
+- **Bandas:** se eligen con casillas. Sentinel-2: B01 a B12 y B8A (por
+  defecto, las diez de 10 y 20 m). Landsat: costera, azul, verde, rojo,
+  infrarrojo cercano, SWIR 1, SWIR 2 y térmica (por defecto, de azul a
+  SWIR 2). En Landsat se eligen también las misiones (por defecto, 8 y 9).
+- **Máscara de nubes** opcional, en un archivo aparte (SCL en Sentinel-2,
+  QA_PIXEL en Landsat).
+- **Resolución:** automática (nativa en un municipio, 60 m en el estado
+  completo), nativa, o 10, 20, 30, 60, 100 o 250 m. Al reducir resolución
+  se promedian los píxeles; al aumentarla se repite el valor. La máscara
+  siempre con vecino más próximo.
+- **Qué fechas:** la mejor (la que más área cubre y, si empatan, la de menos
+  nubes) o todas las que cumplan, con un máximo.
+
+Se guarda un GeoTIFF por fecha en EPSG:32614, con las bandas apiladas y su
+nombre, y se carga en el proyecto (en color natural si están rojo, verde y
+azul). Se guardan los **números digitales originales**; la escala y el
+desplazamiento para pasar a reflectancia van en cada banda y en el
+registro. Si la descarga pasa de 2 GB, se para y avisa.
+
+**Ojo:** el porcentaje de nubes es el de la escena entera, no el de tu
+área. Para saber si tu zona está despejada, descarga la máscara.
+
+### Perfil topográfico
+
+Menú VaquerosGIS → Perfil topográfico, o el botón del perfil en la barra
+VaquerosGIS. Es un atajo a la
+herramienta de perfil de elevación de QGIS (hace falta QGIS 3.26 o
+posterior): carga el relieve de Tamaulipas si no está, lo activa como
+superficie y abre el panel del perfil. Dibujas la línea con el botón de
+capturar curva y sale el perfil. El relieve tiene unos 90 m de píxel: vale
+para perfiles regionales, no para detalle.
+
+### Pendientes y orientaciones
+
+Menú VaquerosGIS → Pendientes y orientaciones. Calcula, con el relieve del
+plugin, la **pendiente en %** (clases 0-2, 2-5, 5-10, 10-15, 15-30, 30-60 y
+más de 60 %) y la **orientación** en 8 sectores, para todo el estado o para
+un municipio. Guarda los GeoTIFF en la carpeta que elijas y los carga con
+estilo. Con 90 m de píxel las pendientes salen suavizadas: sirve para ver el
+conjunto, no para una parcela.
+
+### Copiar capas para editar
+
+Las capas del plugin se cargan en solo lectura. Esta herramienta copia las
+que elijas a un GeoPackage tuyo y las cambia en el proyecto por la copia,
+en el mismo sitio y con el mismo estilo y etiquetas. La copia ya se puede
+editar.
+
+### Comparar dos años y cortina
+
+Menú VaquerosGIS → Comparar dos años. Carga dos años del mosaico
+Sentinel-2 cloudless de EOX (de 2018 a 2024). Luego pulsa el botón de la
+**cortina** en la barra VaquerosGIS y mueve el ratón sobre el mapa: a la
+izquierda del cursor se ve el año de antes y a la derecha, el de después.
+La cortina vale también para dos capas cualesquiera: elige en el panel la
+de arriba y pulsa el botón.
+
+### Ficha del punto
+
+Botón de la ficha en la barra VaquerosGIS: haces clic en el mapa y te dice
+el municipio, la altitud, si estás dentro de una localidad (o cuál es la
+más cercana), si es distrito de riego y las coordenadas (UTM 14N y
+geográficas).
 
 ## Qué añade
 
@@ -53,7 +139,7 @@ Con todas las casillas marcadas, las capas se añaden en este orden:
 | | Distritos de riego | 7 | Azul celeste, trama rayada a 45° y contorno del mismo color |
 | Debajo | Sombreado | | Multidireccional, mezclado por multiplicación (opacidad 55 %) |
 | | Elevación (m) | | Tintas hipsométricas suaves, de verde a ocre y blanco |
-| Abajo | Google Satellite | | Imagen de fondo |
+| Abajo | Sentinel-2 cloudless 2018 (EOX) | | Imagen de fondo |
 
 Todas las capas están recortadas con el límite del estado y se cargan en
 **solo lectura**, para no modificar por error los datos del plugin. Si el
@@ -141,16 +227,25 @@ de municipios para que no se pisen; al acercarse aparecen.
   (`geomatica.semarnat.gob.mx/arcgis/rest/services/INFOTECA/Agua`, capa
   "Distritos de Riego"), año agrícola 2016-2017. Descargado en WGS 84 y
   reproyectado a EPSG:32614.
-- **Imagen de fondo: Google.** Su uso está sujeto a las condiciones de
-  servicio de Google.
+- **Imagen de fondo:** Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2017 & 2018).
+  Licencia CC BY-NC-SA 4.0: solo uso no comercial. La atribución es
+  obligatoria y tiene que verse junto al mapa.
 
 ## Estado
 
-Experimental. Si encuentras un error, abre un
+Versión estable. Si encuentras un error, abre un
 [issue](https://github.com/adanielibarra/VaquerosGIS/issues).
 
 ## Cambios
 
+- **0.3.0:** seis estilos a elegir para las capas vectoriales; la imagen de fondo pasa de Google (sus condiciones no permiten este uso) a Sentinel-2 cloudless 2018 de EOX; herramientas nuevas: pendientes y orientaciones, copiar capas para editar, comparar dos años de Sentinel-2 cloudless con cortina y ficha del punto.
+- **0.2.1:** corrige un falso positivo del escáner de seguridad de
+  plugins.qgis.org; sin cambios en el funcionamiento.
+- **0.2.0:** deja de ser experimental. Módulos nuevos: descarga de Sentinel-2 y Landsat (estado o
+  municipio, fechas, nubes, bandas y resolución a elegir) y atajo al perfil
+  topográfico de QGIS con el relieve de Tamaulipas.
+- **0.1.4:** al activar el plugin, el proyecto pasa a EPSG:32614 (WGS 84 /
+  UTM zona 14N) si no tiene capas.
 - **0.1.1:** relieve (modelo digital de elevaciones con sombreado), en
   su propia casilla; los 7 distritos de riego de Tamaulipas (CONAGUA), en azul
   celeste con trama rayada y con su propia casilla;

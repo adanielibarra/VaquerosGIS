@@ -13,6 +13,9 @@ superficie (astillas del recorte). SRC de los datos: EPSG:32614.
 """
 import os
 
+from .styles import DEFAULT_THEME, layer_symbol
+from .styles import municipality_labels as themed_labels
+
 from qgis.PyQt.QtGui import QColor, QFont, QPainter
 from qgis.core import (
     QgsPalLayerSettings,
@@ -38,10 +41,14 @@ from qgis.core import (
 
 
 
-# Fondo: Google Satellite (teselas XYZ).
-BASEMAP_NAME = 'Google Satellite'
-BASEMAP_URI = ('type=xyz&url=https://mt1.google.com/vt/lyrs%3Ds%26x%3D%7Bx%7D'
-               '%26y%3D%7By%7D%26z%3D%7Bz%7D&zmax=20&zmin=0')
+# Fondo: Sentinel-2 cloudless 2018 de EOX (teselas XYZ, 10 m).
+# Licencia CC BY-NC-SA 4.0: gratis solo para uso no comercial, y la
+# atribución es obligatoria y tiene que verse junto al mapa.
+BASEMAP_NAME = 'Sentinel-2 cloudless 2018 (EOX)'
+BASEMAP_URI = ('type=xyz&url=https://tiles.maps.eox.at/wmts/1.0.0/'
+               's2cloudless-2018_3857/default/g/%7Bz%7D/%7By%7D/%7Bx%7D.jpg'
+               '&zmax=14&zmin=0')
+BASEMAP_ATTRIBUTION = ('Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2017 & 2018)')
 
 # Relieve: modelo digital de elevaciones (MDE) de Tamaulipas, 84 x 92 m,
 # EPSG:32614, recortado con el estado.
@@ -200,7 +207,8 @@ def dem_hillshade_layer(path):
 
 
 def load_tamaulipas_base(iface, plugin_dir, basemap=True, polygons=True,
-                         points=True, irrigation=True, relief=False):
+                         points=True, irrigation=True, relief=False,
+                         style=DEFAULT_THEME):
     """Carga en el proyecto actual un grupo "Tamaulipas" con las partes
     elegidas: imagen de satélite, relieve, polígonos, distritos de riego y
     puntos.
@@ -233,10 +241,7 @@ def load_tamaulipas_base(iface, plugin_dir, basemap=True, polygons=True,
             if not vl.isValid():
                 failed.append(name)
                 continue
-            symbol = QgsMarkerSymbol.createSimple({
-                'name': 'circle', 'color': color, 'size': POINT_SIZE,
-                'size_unit': 'MM', 'outline_style': 'no'})
-            vl.setRenderer(QgsSingleSymbolRenderer(symbol))
+            vl.setRenderer(QgsSingleSymbolRenderer(layer_symbol(style, name)))
             vl.setReadOnly(True)
             vl.setAttribution(WOF_ATTRIBUTION)
             project.addMapLayer(vl, False)
@@ -251,14 +256,11 @@ def load_tamaulipas_base(iface, plugin_dir, basemap=True, polygons=True,
             if not vl.isValid():
                 failed.append(name)
                 continue
-            symbol = QgsFillSymbol.createSimple({
-                'style': 'no', 'outline_color': color,
-                'outline_width': width, 'outline_width_unit': 'MM'})
-            vl.setRenderer(QgsSingleSymbolRenderer(symbol))
+            vl.setRenderer(QgsSingleSymbolRenderer(layer_symbol(style, name)))
             vl.setReadOnly(True)
             vl.setAttribution(WOF_ATTRIBUTION)
             if name == 'municipios':
-                vl.setLabeling(municipality_labels())
+                vl.setLabeling(themed_labels(style, MUNI_LABEL_FIELD))
                 vl.setLabelsEnabled(True)
             project.addMapLayer(vl, False)
             g_polys.addLayer(vl)
@@ -268,8 +270,7 @@ def load_tamaulipas_base(iface, plugin_dir, basemap=True, polygons=True,
         name, title, color, width = DR_LAYER
         vl = QgsVectorLayer(f'{gpkg}|layername={name}', title, 'ogr')
         if vl.isValid():
-            vl.setRenderer(QgsSingleSymbolRenderer(
-                irrigation_symbol(color, width)))
+            vl.setRenderer(QgsSingleSymbolRenderer(layer_symbol(style, name)))
             vl.setReadOnly(True)
             vl.setAttribution(DR_ATTRIBUTION)
             project.addMapLayer(vl, False)
@@ -295,6 +296,8 @@ def load_tamaulipas_base(iface, plugin_dir, basemap=True, polygons=True,
     if basemap:
         bm = QgsRasterLayer(BASEMAP_URI, BASEMAP_NAME, 'wms')
         if bm.isValid():
+            bm.setAttribution(BASEMAP_ATTRIBUTION)
+            bm.setAttributionUrl('https://s2maps.eu')
             project.addMapLayer(bm, False)
             group.addLayer(bm)  # la última del grupo: queda al fondo
             loaded += 1
